@@ -48,3 +48,6 @@ next-env.d.ts
 # réglages de cet ordinateur et liste de prospection personnelle
 /.claude/
 /klubbi-instagram.html
+
+# clé privée Firebase
+*firebase-adminsdk*.json

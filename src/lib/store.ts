@@ -1,5 +1,7 @@
 import fs from "fs";
 import path from "path";
+import { createHash } from "crypto";
+import { gunzipSync, gzipSync } from "zlib";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
@@ -24,6 +26,14 @@ export function firebaseConfigured() {
   return !!FIREBASE_PROJECT_ID && !!FIREBASE_CLIENT_EMAIL && !!FIREBASE_PRIVATE_KEY && FIREBASE_PRIVATE_KEY.length > 500;
 }
 
+// Firestore compte chaque document lu ou écrit (50 000 lectures par jour en gratuit) : les fiches, par milliers,
+// sont regroupées en 64 paquets compressés. Tout relire coûte 64 lectures au lieu d'une par commerce.
+const PACKED: Coll = "prospects";
+const PACKS = 64;
+const packOf = (id: string) => String(createHash("md5").update(id).digest()[0] % PACKS).padStart(2, "0");
+type Pack = Record<string, Doc>;
+const unpack = (d: FirebaseFirestore.DocumentSnapshot): Pack => (d.exists ? JSON.parse(gunzipSync(d.get("gz") as Buffer).toString("utf8")) : {});
+
 function firestoreStore(): Store {
   let app = getApps()[0];
   if (!app) {
@@ -36,14 +46,34 @@ function firestoreStore(): Store {
   }
   const db: Firestore = getFirestore(app);
   const toDoc = (d: FirebaseFirestore.DocumentSnapshot) => ({ ...d.data(), id: d.id }) as Doc;
+  const packs = db.collection("fiches");
+  // Relit et réécrit chaque paquet touché dans une transaction : deux modifications en même temps ne s'écrasent pas
+  const editPacks = async (ids: string[], edit: (pack: Pack, id: string) => void) => {
+    const groups = new Map<string, string[]>();
+    for (const id of ids) groups.set(packOf(id), [...(groups.get(packOf(id)) || []), id]);
+    const todo = [...groups];
+    for (let i = 0; i < todo.length; i += 8) {
+      await Promise.all(todo.slice(i, i + 8).map(([key, list]) => db.runTransaction(async (t) => {
+        const pack = unpack(await t.get(packs.doc(key)));
+        list.forEach((id) => edit(pack, id));
+        t.set(packs.doc(key), { gz: gzipSync(JSON.stringify(pack)), n: Object.keys(pack).length });
+      }, { maxAttempts: 10 })));
+    }
+  };
   return {
     kind: "firestore",
-    all: async (c) => (await db.collection(c).get()).docs.map(toDoc),
+    all: async (c) => c === PACKED ? (await packs.get()).docs.flatMap((d) => Object.values(unpack(d))) : (await db.collection(c).get()).docs.map(toDoc),
     get: async (c, id) => {
+      if (c === PACKED) return unpack(await packs.doc(packOf(id)).get())[id] || null;
       const d = await db.collection(c).doc(id).get();
       return d.exists ? toDoc(d) : null;
     },
     put: async (c, docs) => {
+      if (c === PACKED) {
+        const patches = new Map<string, Doc>();
+        for (const d of docs) patches.set(d.id, { ...patches.get(d.id), ...d });
+        return editPacks([...patches.keys()], (pack, id) => { pack[id] = { ...pack[id], ...patches.get(id)! }; });
+      }
       for (let i = 0; i < docs.length; i += 400) {
         const batch = db.batch();
         for (const { id, ...data } of docs.slice(i, i + 400)) {
@@ -53,6 +83,7 @@ function firestoreStore(): Store {
       }
     },
     remove: async (c, ids) => {
+      if (c === PACKED) return editPacks(ids, (pack, id) => { delete pack[id]; });
       for (let i = 0; i < ids.length; i += 400) {
         const batch = db.batch();
         ids.slice(i, i + 400).forEach((id) => batch.delete(db.collection(c).doc(id)));

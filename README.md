@@ -40,13 +40,13 @@ Les grandes enseignes et les commerces sans aucun contact sont laissés de côt�
 
 Sans clés Firebase : dans `.data/prospecteur.json`, sur ton ordinateur.
 
-Avec Firebase :
+Avec Firebase (projet `prospecteur-12b6e`, base Firestore en Europe, règles de `firestore.rules`) :
 
-1. Crée un projet sur [console.firebase.google.com](https://console.firebase.google.com), puis une base Firestore (mode production).
-2. Colle `firestore.rules` dans Firestore > Règles.
-3. Paramètres du projet > Comptes de service > Générer une nouvelle clé privée, puis recopie les trois valeurs dans `.env.local` (modèle : `.env.example`).
+1. Paramètres du projet > Comptes de service > Générer une nouvelle clé privée.
+2. `node scripts/brancher-firebase.mjs` : lit la clé dans Téléchargements, copie les données de l'ordinateur, puis remplit `.env.local`.
+3. Relance l'app.
 
-Les fiches déjà enregistrées en local ne sont pas transférées vers Firebase. En ligne, Firebase est obligatoire, ainsi que `APP_PASSWORD`.
+Les fiches sont rangées en 64 paquets compressés (collection `fiches`) pour rester dans l'offre gratuite. En ligne, Firebase est obligatoire, ainsi que `APP_PASSWORD`.
 
 ## Prospection : à savoir
 
