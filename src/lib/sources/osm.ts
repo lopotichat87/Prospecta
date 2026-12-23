@@ -8,9 +8,9 @@ type El = { type: string; id: number; lat?: number; lon?: number; center?: { lat
 export async function searchOsm(area: Area, wanted: Set<CategoryKey>): Promise<Found[]> {
   const b = `(${area.bbox.s},${area.bbox.w},${area.bbox.n},${area.bbox.e})`;
   const query = `[out:json][timeout:25];(
-    nwr["amenity"~"^(restaurant|fast_food|food_court|cafe|bar|pub|biergarten)$"]["name"]${b};
-    nwr["shop"~"^(bakery|pastry|chocolate|confectionery|coffee|tea|nails|hairdresser|barber|beauty|massage|florist|garden_centre|butcher|deli|cheese|seafood|convenience|wine|alcohol|greengrocer|farm|health_food|spices)$"]["name"]${b};
-    nwr["leisure"="spa"]["name"]${b};nwr["craft"="caterer"]["name"]${b};
+    nwr["amenity"~"^(restaurant|fast_food|food_court|cafe|bar|pub|biergarten|car_wash|ice_cream)$"]["name"]${b};
+    nwr["shop"~"^(bakery|pastry|chocolate|confectionery|coffee|tea|nails|hairdresser|barber|beauty|massage|florist|garden_centre|butcher|deli|cheese|seafood|convenience|wine|alcohol|greengrocer|farm|health_food|spices|ice_cream|bubble_tea|cosmetics|perfumery|hairdresser_supply|tattoo|piercing|pet|pet_grooming|clothes|boutique|fashion|lingerie|shoes|bag|leather|fashion_accessories|second_hand|charity|jewelry|watches|optician|books|newsagent|stationery|toys|games|video_games|craft|fabric|haberdashery|sewing|art|wool|gift|interior_decoration|houseware|candles|household_linen|sports|bicycle|outdoor|e-cigarette|dry_cleaning|laundry|shoe_repair|tailor|mobile_phone|mobile_phone_accessories|electronics_repair|car_repair|tyres|motorcycle|motorcycle_repair)$"]["name"]${b};
+    nwr["leisure"~"^(spa|fitness_centre|dance|bowling_alley|escape_game|amusement_arcade|trampoline_park|miniature_golf)$"]["name"]${b};nwr["craft"~"^(caterer|shoemaker|tailor|dressmaker)$"]["name"]${b};
   );out center tags;`;
 
   // Serveur public souvent saturé : on réessaie en doublant l'attente, comme il le demande

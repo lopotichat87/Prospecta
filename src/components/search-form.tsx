@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { Beef, Beer, Check, Coffee, Croissant, Flower2, Hand, LocateFixed, Pizza, Sandwich, Scissors, Sparkles, Truck, Utensils, Wine, type LucideIcon } from "lucide-react";
+import { Beef, Beer, Bike, BookOpen, Cloud, Dog, Dumbbell, Footprints, Gem, Gift, Glasses, Hammer, IceCreamCone, PawPrint, PenTool, Puzzle, Recycle, Shirt, Smartphone, SprayCan, Ticket, WashingMachine, Wrench, CarFront, Check, Coffee, Croissant, Flower2, Hand, LocateFixed, Pizza, Sandwich, Scissors, Sparkles, Truck, Utensils, Wine, type LucideIcon } from "lucide-react";
 import { api, useShell } from "@/components/shell";
-import { CATEGORIES, CATEGORY_DISPLAY, type CategoryKey } from "@/lib/categories";
+import { CATEGORIES, CATEGORY_DISPLAY, CATEGORY_GROUPS, type CategoryKey } from "@/lib/categories";
 import type { Zone } from "./map";
 import type { ImportReport } from "@/lib/importer";
 
 const ICONS: Record<CategoryKey, LucideIcon> = {
   restaurant: Utensils, fast_food: Sandwich, bar: Beer, bakery: Croissant, cafe: Coffee, hair: Scissors, beauty: Sparkles,
-  pizzeria: Pizza, food_truck: Truck, grocery: Wine, butcher: Beef, florist: Flower2, nails: Hand,
+  pizzeria: Pizza, food_truck: Truck, grocery: Wine, butcher: Beef, florist: Flower2, nails: Hand, car_wash: CarFront,
+  dessert: IceCreamCone, cosmetics: SprayCan, tattoo: PenTool, fitness: Dumbbell, pet_groomer: Dog, pet_store: PawPrint, clothing: Shirt, shoes: Footprints, thrift: Recycle, jewelry: Gem, optician: Glasses, books: BookOpen, toys: Puzzle, gifts: Gift, sports: Bike, vape: Cloud, laundry: WashingMachine, repair_shop: Hammer, phone: Smartphone, garage: Wrench, leisure: Ticket,
 };
 export type City = { nom: string; code: string; codeDepartement: string };
 const GEO = "https://geo.api.gouv.fr/communes";
@@ -77,12 +78,20 @@ export function SearchForm({ hasResults, report, onDone, onZone, onOpen }: { has
         </div>
 
         <div className="mt-6 flex items-baseline justify-between gap-4"><h2 className="text-lg font-semibold tracking-tight">Quels métiers ?</h2><button className="link min-h-9 text-sm" onClick={() => setCats(all ? [] : [...CATEGORY_DISPLAY])}>{all ? "Tout retirer" : "Tout choisir"}</button></div>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {CATEGORY_DISPLAY.map((k) => {
-            const Icon = ICONS[k], on = cats.includes(k);
-            return <button key={k} aria-pressed={on} onClick={() => toggle(k)} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors ${on ? "bg-ink text-white" : "bg-mist hover:bg-line"}`}>{on ? <Check size={16} aria-hidden className="text-sun" /> : <Icon size={16} aria-hidden className="text-muted" />}{CATEGORIES[k].label}</button>;
-          })}
-        </div>
+        {CATEGORY_GROUPS.map((g) => {
+          const full = g.keys.every((k) => cats.includes(k));
+          return (
+            <div key={g.label} role="group" aria-label={g.label} className="mt-3">
+              <div className="flex items-center justify-between gap-4 text-sm"><h3 className="text-muted">{g.label}</h3><button className="link min-h-9 text-[13px]" aria-label={`${full ? "Retirer" : "Choisir"} tout : ${g.label}`} onClick={() => setCats(full ? cats.filter((k) => !g.keys.includes(k)) : [...new Set([...cats, ...g.keys])])}>{full ? "Retirer" : "Tout"}</button></div>
+              <div className="flex flex-wrap gap-1.5">
+                {g.keys.map((k) => {
+                  const Icon = ICONS[k], on = cats.includes(k);
+                  return <button key={k} aria-pressed={on} onClick={() => toggle(k)} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors ${on ? "bg-ink text-white" : "bg-mist hover:bg-line"}`}>{on ? <Check size={16} aria-hidden className="text-sun" /> : <Icon size={16} aria-hidden className="text-muted" />}{CATEGORIES[k].label}</button>;
+                })}
+              </div>
+            </div>
+          );
+        })}
         <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-ink" checked={chains} onChange={(e) => setChains(e.target.checked)} /> Garder aussi les grandes enseignes</label>
         <p className="mt-2 text-[13px] text-pretty text-muted">Sources : <a className="link" href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture Maps</a>, © les contributeurs d&apos;<a className="link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>, <a className="link" href="https://annuaire-entreprises.data.gouv.fr" target="_blank" rel="noreferrer">Annuaire des entreprises</a> et les sites des commerces.</p>
       </div>

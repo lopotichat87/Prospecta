@@ -38,8 +38,13 @@ type Row = {
 };
 
 const FLOWERS = /fleur|flor|rose|bouquet|pivoine|tulipe|petale|jardin|vegetal|plante|interflora/;
+// Beaucoup de lavages sont rangés ailleurs (garage, nettoyage…) : leur nom suffit à les reconnaître
+const CAR_WASH = /\blavages? (d')?(de )?(auto|voiture|vehicule)|\b(auto|eco) ?lavages?\b|\bcar ?wash|\belephant bleu\b|\b(car|auto) detailing\b/;
 function categorize(tax: string, name: string): CategoryKey | null {
   if (tax === "flowers_and_gifts_store" && !FLOWERS.test(fold(name))) return null;
+  // Les bureaux de tabac sont mélangés aux boutiques de vapotage
+  if (/vape|cigarette/.test(tax) && /\btabacs?\b|\bcivette\b/.test(fold(name))) return /\bbar\b/.test(fold(name)) ? "bar" : null;
+  if (CAR_WASH.test(fold(name))) return "car_wash";
   return CATEGORY_KEYS.find((k) => CATEGORIES[k].overture.test(tax)) || null;
 }
 
