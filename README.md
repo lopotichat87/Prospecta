@@ -6,7 +6,7 @@ L'app n'envoie rien : tu contactes de ton côté, avec un script d'appel prêt p
 
 ## Les espaces
 
-On entre avec un code : `anisjjb`, `rxnprime` ou `adel` (liste dans `src/lib/spaces.ts`, affichée sur la page d'entrée). Chaque espace a sa dernière recherche, ses statuts, ses notes, ses rappels et son historique. Les coordonnées et les horaires des commerces sont communs. Les codes séparent les suivis, ils ne protègent pas les données : en ligne, garde aussi `APP_PASSWORD`.
+On entre avec un code : `anisjjb`, `rxnprime` ou `adel` (liste dans `src/lib/spaces.ts`, affichée sur la page d'entrée). Chaque espace a sa dernière recherche, ses statuts, ses notes, ses rappels et son historique. Les coordonnées et les horaires des commerces sont communs. Les codes séparent les suivis, ils ne protègent pas les données : en ligne, quiconque a l'adresse peut entrer.
 
 ## Les deux fenêtres
 
@@ -46,7 +46,7 @@ Avec Firebase (projet `prospecteur-12b6e`, base Firestore en Europe, règles de 
 2. `node scripts/brancher-firebase.mjs` : lit la clé dans Téléchargements, copie les données de l'ordinateur, puis remplit `.env.local`.
 3. Relance l'app.
 
-Les fiches sont rangées en 64 paquets compressés (collection `fiches`) pour rester dans l'offre gratuite. En ligne, Firebase est obligatoire, ainsi que `APP_PASSWORD`.
+Les fiches sont rangées en 64 paquets compressés (collection `fiches`) pour rester dans l'offre gratuite. En ligne, Firebase est obligatoire.
 
 ## Prospection : à savoir
 
