@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Couleurs de klubbi.fr : encre, blanc, ciel et crème, jaune du logo */
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-ink: #1f2025;
+  --color-muted: #5d6069;
+  --color-line: #e3e6ec;
+  --color-mist: #f1f3f8;
+  --color-sky: #dbe7fd;
+  --color-cream: #fdf6e7;
+  --color-sun: #f5c451;
+  --color-leaf: #24693f;
+  --color-leaf-soft: #e0f2e6;
+  --color-amber-ink: #7a4b00;
+  --color-amber-soft: #fdebc3;
+  --color-blue-ink: #24479c;
+  --color-blue-soft: #e0e9fd;
+  --color-danger: #b3261e;
+}
+
+/* Deux colonnes dès la tablette : largeur de la colonne de gauche */
+:root { --side: 352px; }
+@media (min-width: 1024px) { :root { --side: 420px; } }
+/* Deux colonnes mais peu de hauteur : téléphone à l'horizontale, petit portable */
+@custom-variant short (@media (min-width: 768px) and (max-height: 700px));
+
+@layer base {
+  body { @apply text-ink antialiased; background: linear-gradient(to bottom, var(--color-sky), var(--color-cream)) fixed; }
+  button, a, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  ::placeholder { color: #747883; }
+  input, select { text-overflow: ellipsis; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-medium whitespace-nowrap transition-colors hover:bg-mist active:bg-line disabled:opacity-50; }
+  .btn-ink { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black disabled:opacity-40; }
+  .field { @apply min-h-10 rounded-xl border border-line bg-white px-3 text-sm outline-none focus:border-ink; }
+  .panel { @apply rounded-[28px] bg-white shadow-[0_2px_20px_rgb(31_32_37/0.1)]; }
+  select { appearance: none; padding-right: 2.25rem !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%231f2025' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; }
+  .link { @apply underline decoration-line underline-offset-4 hover:decoration-ink; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.rise { animation: rise 180ms cubic-bezier(0.2, 0, 0, 1); }
+
+/* Mentions de la carte au-dessus du panneau, qui recouvre le bas de la carte sur mobile */
+@media (max-width: 767px) {
+  .maplibregl-ctrl-bottom-right { bottom: 24px !important; }
+  /* Fiche en plein écran : la page derrière ne défile plus, les notifications ne la couvrent pas */
+  html:has(#fiche[data-open]) { overflow: hidden; }
+  html:has(#fiche[data-open]) .notices { display: none; }
+}
+
+/* Au doigt : 16 px dans les champs (sinon l'iPhone zoome) et 44 px de haut pour les boutons */
+@media (pointer: coarse), (max-width: 767px) {
+  input:not([type="checkbox"]), select, textarea { font-size: 16px !important; }
+  button:not(.maplibregl-map *), select, input:not([type="checkbox"]), a.link.inline-flex { min-height: 44px; }
+}
